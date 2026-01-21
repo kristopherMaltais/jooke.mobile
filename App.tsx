@@ -1,20 +1,23 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { registerRootComponent } from "expo";
+import React from "react";
+import { Navigation } from "./src/navigation/Navigation";
+import { ThemeContextProvider } from "./src/contexts/theme/ThemeContextProvider";
+import { ServicesContextProvider } from "./src/contexts/services/ServicesContextProvider";
+import { LocalizationContextProvider } from "./src/contexts/localization/LocalizationContextProvider";
+import i18n from "./src/localization/i18n";
 
 export default function App() {
+  i18n.init;
+
   return (
-    <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <ServicesContextProvider>
+      <LocalizationContextProvider>
+        <ThemeContextProvider>
+          <Navigation />
+        </ThemeContextProvider>
+      </LocalizationContextProvider>
+    </ServicesContextProvider>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+registerRootComponent(App);
