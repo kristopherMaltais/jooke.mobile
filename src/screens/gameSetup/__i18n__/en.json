@@ -8,7 +8,7 @@
     "unlockPremium": "Unlock this mode",
     "partyPassBanner": {
       "title": "Party Pass",
-      "message": "Unlock everything for $2.99"
+      "message": "Unlock everything for {{price}}"
     }
   }
 }

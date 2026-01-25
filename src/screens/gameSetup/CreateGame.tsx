@@ -10,6 +10,7 @@ import { PartyPassBanner } from "./components/createGame/PartyPassBanner";
 import { ModalPremium } from "../../common/components/modals/PremiumModal";
 import { PrimaryButton } from "../../common/components/buttons/PrimaryButton";
 import { COLORS } from "../../contexts/theme/colors";
+import { usePremium } from "../../contexts/premium/PremiumContextProvider";
 
 const GAME_MODES = [
   {
@@ -49,6 +50,7 @@ type CreateGameNavigationProp = NativeStackScreenProps<GameSetupStackParamList, 
 export const CreateGame: React.FC<CreateGameNavigationProp> = ({ navigation }) => {
   const [activeGameModeIndex, setActiveGameModeIndex] = useState<number>(0);
   const [isPremiumModalVisible, setIsPremiumModalVisible] = useState<boolean>(false);
+  const { unlockPremium } = usePremium();
   const { t } = useTranslation();
 
   useEffect(() => {
@@ -92,7 +94,7 @@ export const CreateGame: React.FC<CreateGameNavigationProp> = ({ navigation }) =
       </View>
       <ModalPremium
         onCancel={() => setIsPremiumModalVisible(false)}
-        onConfirm={onPremiumModalConfirm}
+        onConfirm={unlockPremium}
         isVisible={isPremiumModalVisible}
         onRestore={() => {}}
       />

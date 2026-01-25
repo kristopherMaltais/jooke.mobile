@@ -7,6 +7,7 @@ import { LocalizationContextProvider } from "./src/contexts/localization/Localiz
 import i18n from "./src/localization/i18n";
 import { StatusBar } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { PremiumContextProvider } from "./src/contexts/premium/PremiumContextProvider";
 
 export default function App() {
   i18n.init;
@@ -15,13 +16,15 @@ export default function App() {
     <>
       <StatusBar barStyle="light-content" />
       <SafeAreaProvider>
-        <ServicesContextProvider>
-          <LocalizationContextProvider>
-            <ThemeContextProvider>
-              <Navigation />
-            </ThemeContextProvider>
-          </LocalizationContextProvider>
-        </ServicesContextProvider>
+        <PremiumContextProvider>
+          <ServicesContextProvider>
+            <LocalizationContextProvider>
+              <ThemeContextProvider>
+                <Navigation />
+              </ThemeContextProvider>
+            </LocalizationContextProvider>
+          </ServicesContextProvider>
+        </PremiumContextProvider>
       </SafeAreaProvider>
     </>
   );

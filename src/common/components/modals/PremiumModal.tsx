@@ -1,18 +1,23 @@
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Modal, Pressable, StyleSheet, Text, View, TouchableOpacity } from "react-native";
+import { Modal, Pressable, StyleSheet, Text, View, TouchableOpacity, ActivityIndicator } from "react-native";
 import { COLORS } from "../../../contexts/theme/colors";
+import { usePremium } from "../../../contexts/premium/PremiumContextProvider";
+import { PremiumType } from "../../models/premiumType";
 
 type ModalPremiumProps = {
   isVisible: boolean;
   onCancel: () => void;
-  onConfirm: (planId: string) => void;
+  onConfirm: (selectedPlan: PremiumType) => void;
   onRestore: () => void;
 };
 
 export const ModalPremium: React.FC<ModalPremiumProps> = ({ isVisible, onCancel, onConfirm, onRestore }) => {
   const { t } = useTranslation();
-  const [selectedPlan, setSelectedPlan] = useState<"party-pass" | "lifetime">("party-pass");
+  const { priceLifetime, pricePartyPass, currentOffering } = usePremium();
+  const [selectedPlan, setSelectedPlan] = useState<PremiumType>(PremiumType.PARTY_PASS_48);
+
+  const isLoading = !currentOffering;
 
   return (
     <Modal animationType="fade" transparent={true} visible={isVisible}>
@@ -28,20 +33,26 @@ export const ModalPremium: React.FC<ModalPremiumProps> = ({ isVisible, onCancel,
           <Text style={styles.subtitle}>
             {t("premium.subtitle", "Choisis ton accès et lance le party sans limites.")}
           </Text>
+
           <View style={styles.plansContainer}>
             <Pressable
-              style={[styles.planCard, selectedPlan === "party-pass" && styles.planCardSelected]}
-              onPress={() => setSelectedPlan("party-pass")}
+              style={[styles.planCard, selectedPlan === PremiumType.PARTY_PASS_48 && styles.planCardSelected]}
+              onPress={() => setSelectedPlan(PremiumType.PARTY_PASS_48)}
             >
               <View>
                 <Text style={styles.planTitle}>Party Pass</Text>
                 <Text style={styles.planDesc}>{t("premium.pass_desc", "Accès complet pour 48h")}</Text>
               </View>
-              <Text style={styles.planPrice}>2,99 $</Text>
+              {isLoading ? (
+                <ActivityIndicator size="small" color={COLORS.purpleLight} />
+              ) : (
+                <Text style={styles.planPrice}>{pricePartyPass || "-- $"}</Text>
+              )}
             </Pressable>
+
             <Pressable
               style={[styles.planCard, selectedPlan === "lifetime" && styles.planCardSelected]}
-              onPress={() => setSelectedPlan("lifetime")}
+              onPress={() => setSelectedPlan(PremiumType.LIFETIME)}
             >
               <View style={styles.badgeContainer}>
                 <Text style={styles.badgeText}>{t("premium.best_value", "MEILLEURE OFFRE")}</Text>
@@ -50,15 +61,25 @@ export const ModalPremium: React.FC<ModalPremiumProps> = ({ isVisible, onCancel,
                 <Text style={styles.planTitle}>{t("premium.lifetime", "Accès à Vie")}</Text>
                 <Text style={styles.planDesc}>{t("premium.lifetime_desc", "Paiement unique")}</Text>
               </View>
-              <Text style={styles.planPrice}>9,99 $</Text>
+              {isLoading ? (
+                <ActivityIndicator size="small" color={COLORS.purpleLight} />
+              ) : (
+                <Text style={styles.planPrice}>{priceLifetime || "-- $"}</Text>
+              )}
             </Pressable>
           </View>
 
-          <TouchableOpacity style={styles.confirmButton} onPress={() => onConfirm(selectedPlan)}>
-            <Text style={styles.confirmButtonText}>{t("premium.cta", "Continuer")}</Text>
+          <TouchableOpacity
+            style={[styles.confirmButton, isLoading && { opacity: 0.7 }]}
+            onPress={() => onConfirm(selectedPlan)}
+            disabled={isLoading}
+          >
+            <Text style={styles.confirmButtonText}>
+              {isLoading ? t("premium.loading", "Chargement...") : t("premium.cta", "Continuer")}
+            </Text>
           </TouchableOpacity>
 
-          <TouchableOpacity onPress={onRestore} style={styles.restoreContainer}>
+          <TouchableOpacity onPress={onRestore} style={styles.restoreContainer} disabled={isLoading}>
             <Text style={styles.restoreText}>{t("premium.restore", "Restaurer les achats")}</Text>
           </TouchableOpacity>
         </View>
@@ -66,6 +87,8 @@ export const ModalPremium: React.FC<ModalPremiumProps> = ({ isVisible, onCancel,
     </Modal>
   );
 };
+
+// ... Garde tes styles identiques, ils sont corrects.
 
 const styles = StyleSheet.create({
   overlay: {

@@ -1,37 +1,23 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
-import { useTranslation } from "react-i18next";
-import { Platform } from "react-native";
-import Purchases, {
-  LOG_LEVEL,
-  PurchasesOffering,
-  PurchasesPackage,
-} from "react-native-purchases";
-import { useValidation } from "../validation/ValidationContextProvider";
+import Purchases, { LOG_LEVEL, PurchasesOffering, CustomerInfo } from "react-native-purchases";
+import { PremiumType } from "../../common/models/premiumType";
 
 interface PremiumProps {
   isPremiumUnlocked: boolean;
-  price: string;
-  unlockPremium: () => void;
-  restorePremium: () => void;
-  premiumState: PremiumState;
+  premiumType: PremiumType | null;
+  purchaseDate: Date | null;
+  priceLifetime: string | undefined;
+  pricePartyPass: string | undefined;
+  unlockPremium: (selectedPlan: PremiumType) => Promise<void>;
+  restorePremium: () => Promise<void>;
+  currentOffering: PurchasesOffering | null | undefined;
 }
 
 interface PremiumProviderProps {
   children: React.ReactNode;
 }
 
-export enum PremiumState {
-  PROCESSING = "processing",
-  SUCCESS = "success",
-  ERROR = "error",
-  PENDING = "pending",
-}
-
-const isDev = __DEV__;
-
-export const PremiumContext = createContext<PremiumProps | undefined>(
-  undefined
-);
+export const PremiumContext = createContext<PremiumProps | undefined>(undefined);
 
 export const usePremium = (): PremiumProps => {
   const context = useContext(PremiumContext);
@@ -42,114 +28,98 @@ export const usePremium = (): PremiumProps => {
 };
 
 export const PremiumContextProvider = ({ children }: PremiumProviderProps) => {
-  const { t } = useTranslation();
-  const [currentOffering, setCurrentOffering] =
-    useState<PurchasesOffering | null>(null);
-
-  const [premimumState, setPremiumState] = useState<PremiumState>(
-    PremiumState.PENDING
-  );
-
-  const [price, setPrice] = useState<string>();
   const [isPremiumUnlocked, setIsPremiumUnlocked] = useState(false);
-  const premiumStickerId = Platform.select({
-    ios: "premium_sticker",
-    android: "sharemyhike_premium_lifetime",
-  })!;
-  const { showSuccessModal, showErrorModal } = useValidation();
+  const [premiumType, setPremiumType] = useState<PremiumType | null>(null);
+  const [purchaseDate, setPurchaseDate] = useState<Date | null>(null);
+  const [currentOffering, setCurrentOffering] = useState<PurchasesOffering | null>();
+
+  const [priceLifetime, setPriceLifetime] = useState<string>();
+  const [pricePartyPass, setPricePartyPass] = useState<string>();
+
+  const updateCustomerStatus = (customerInfo: CustomerInfo) => {
+    const entitlement = customerInfo.entitlements.active["premium_access"];
+
+    if (entitlement) {
+      setIsPremiumUnlocked(true);
+
+      if (entitlement.productIdentifier == "lifetime_access") {
+        setPremiumType(PremiumType.LIFETIME);
+        setPurchaseDate(new Date(entitlement.latestPurchaseDate));
+      } else if (entitlement.productIdentifier == "party_pass_48") {
+        setPremiumType(PremiumType.PARTY_PASS_48);
+        setPurchaseDate(new Date(entitlement.latestPurchaseDate));
+      }
+    } else {
+      setIsPremiumUnlocked(false);
+      setPremiumType(null);
+      setPurchaseDate(null);
+    }
+  };
 
   useEffect(() => {
     const setup = async () => {
       Purchases.setLogLevel(LOG_LEVEL.VERBOSE);
-
-      const iosProd = "appl_UKeJQmzuWxMrqCWHCQznUmTJwXe";
-      const test = "test_BhUMjJVhCzCqQYwysjvdZSiznmF";
-      const androidProd = "goog_KZgVeLKoHlIwAKYFkywbfWjdwyt";
-
-      const apiKey =
-        Platform.OS === "ios"
-          ? isDev
-            ? test
-            : iosProd
-          : isDev
-          ? test
-          : androidProd;
+      const apiKey = "test_TxUvHvGHDPwEBSrluzzeeyNRxYO";
 
       if (apiKey) {
         Purchases.configure({ apiKey: apiKey });
       }
 
       const offerings = await Purchases.getOfferings();
-      setPrice(offerings.current?.availablePackages[0].product.priceString);
-      setCurrentOffering(offerings.current);
+      if (offerings.current) {
+        setCurrentOffering(offerings.current);
+
+        const lifeTimePackage = offerings.current.availablePackages.find((p) => p.packageType === "LIFETIME");
+        const partyPassPackage = offerings.current.availablePackages.find((p) => p.identifier === "party_pass");
+
+        setPriceLifetime(lifeTimePackage?.product.priceString);
+        setPricePartyPass(partyPassPackage?.product.priceString);
+      }
 
       const customerInfo = await Purchases.getCustomerInfo();
-      const premiumEntitlement = customerInfo.entitlements.active["premium"];
-      setIsPremiumUnlocked(!!premiumEntitlement?.isActive);
+      updateCustomerStatus(customerInfo);
     };
 
     setup().catch(console.log);
   }, []);
 
-  const unlockPremium = async () => {
-    setPremiumState(PremiumState.PROCESSING);
-    if (!currentOffering) {
-      console.log("No offering available");
-      setPremiumState(PremiumState.ERROR);
-      return;
+  const unlockPremium = async (premiumPlan: PremiumType) => {
+    if (!currentOffering) return;
+
+    const packageFound =
+      premiumPlan === PremiumType.LIFETIME
+        ? currentOffering.availablePackages.find((p) => p.packageType === "LIFETIME")
+        : currentOffering.availablePackages.find((p) => p.identifier === "party_pass");
+
+    if (packageFound) {
+      try {
+        const { customerInfo } = await Purchases.purchasePackage(packageFound);
+        updateCustomerStatus(customerInfo);
+      } catch (e: any) {
+        if (!e.userCancelled) console.log(e);
+      }
     }
-
-    const premiumPackage: PurchasesPackage | undefined =
-      currentOffering.availablePackages.find(
-        (p) => p.product.identifier === premiumStickerId
-      );
-
-    if (!premiumPackage) {
-      console.log("Premium sticker package not found in offering");
-      setPremiumState(PremiumState.ERROR);
-      return;
-    }
-
-    Purchases.purchasePackage(premiumPackage)
-      .then(() => Purchases.getCustomerInfo())
-      .then((customerInfo) => {
-        setPremiumState(PremiumState.SUCCESS);
-        const premiumEntitlement = customerInfo.entitlements.active["premium"];
-        setIsPremiumUnlocked(!!premiumEntitlement?.isActive);
-      })
-      .catch((e) => {
-        setPremiumState(PremiumState.ERROR);
-        console.log("Purchase failed or canceled", e);
-      });
   };
 
   const restorePremium = async () => {
     try {
       const customerInfo = await Purchases.restorePurchases();
-      const premiumEntitlement = customerInfo.entitlements.active["premium"];
-
-      if (premiumEntitlement?.isActive) {
-        setIsPremiumUnlocked(true);
-        showSuccessModal(t("index:premium.restoreSuccess"));
-      } else {
-        showErrorModal(t("index:premium.restoreNoUserFound"));
-      }
+      updateCustomerStatus(customerInfo);
     } catch (e) {
-      showErrorModal(t("index:premium.restoreError"));
+      console.log(e);
     }
   };
 
   const contextValue: PremiumProps = {
-    isPremiumUnlocked: isPremiumUnlocked,
-    unlockPremium: unlockPremium,
-    restorePremium: restorePremium,
-    premiumState: premimumState,
-    price: price,
+    isPremiumUnlocked,
+    premiumType,
+    purchaseDate,
+    priceLifetime,
+    pricePartyPass,
+    unlockPremium,
+    restorePremium,
+    currentOffering,
   };
 
-  return (
-    <PremiumContext.Provider value={contextValue}>
-      {children}
-    </PremiumContext.Provider>
-  );
+  return <PremiumContext.Provider value={contextValue}>{children}</PremiumContext.Provider>;
 };

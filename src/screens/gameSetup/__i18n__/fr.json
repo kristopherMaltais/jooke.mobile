@@ -8,7 +8,7 @@
     "unlockPremium": "Débloquer ce mode",
     "partyPassBanner": {
       "title": "Party Pass",
-      "message": "Tout Débloquer pour 2,99 $"
+      "message": "Tout Débloquer pour {{price}}"
     }
   }
 }
