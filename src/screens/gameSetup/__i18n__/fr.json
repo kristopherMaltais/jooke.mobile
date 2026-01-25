@@ -1,3 +1,14 @@
 {
-  "createGame": "Créer une partie"
+  "welcome": {
+    "createGame": "Créer une partie",
+    "join": "Joindre la partie !"
+  },
+  "createGame": {
+    "StartGame": "Commencer",
+    "unlockPremium": "Débloquer ce mode",
+    "partyPassBanner": {
+      "title": "Party Pass",
+      "message": "Tout Débloquer pour 2,99 $"
+    }
+  }
 }

@@ -1,10 +1,12 @@
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import React from "react";
-import { Welcome } from "../screens/gameSetup/Welcome";
+import { GameSetupNavigation } from "./GameSetupNavigation";
+import { GameNavigation } from "./GameNavigation";
 
 export type RootStackParamList = {
   gameSetup: undefined;
+  game: undefined;
 };
 
 const Stack = createNativeStackNavigator();
@@ -15,9 +17,11 @@ export const Navigation: React.FC = () => {
       <Stack.Navigator
         screenOptions={{
           headerShown: false,
+          contentStyle: { backgroundColor: "#2D033B" },
         }}
       >
-        <Stack.Screen name="gameSetup" component={Welcome} />
+        <Stack.Screen name="gameSetup" component={GameSetupNavigation} />
+        <Stack.Screen name="game" component={GameNavigation} />
       </Stack.Navigator>
     </NavigationContainer>
   );

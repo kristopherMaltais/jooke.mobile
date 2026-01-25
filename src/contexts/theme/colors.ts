@@ -1,39 +1,15 @@
-import { Theme } from "./models/theme";
-
-const PALETTE = {
-  midGrey: "#E8E8EE",
-  grey: "#D5D5D5",
-  red: "#F74850",
-  darkBlack: "#18191A",
-  lightBlack: "#242526",
-  white: "#F2F2F2",
-  primary: "#d32f2f",
-  darkWhite: "#E2E4E6",
-  orange: "#FC5200",
-};
-
-export const LIGHT_THEME: Theme = {
-  header: PALETTE.primary,
-  primary: PALETTE.primary,
-  background: PALETTE.white,
-  secondaryBackground: PALETTE.white,
-  tertiaryBackground: PALETTE.midGrey,
-  text: PALETTE.lightBlack,
-  pathColored: PALETTE.primary,
-  path: PALETTE.grey,
-  borders: PALETTE.white,
-  error: PALETTE.red,
-};
-
-export const DARK_THEME: Theme = {
-  header: PALETTE.lightBlack,
-  primary: PALETTE.primary,
-  background: PALETTE.darkBlack,
-  secondaryBackground: PALETTE.lightBlack,
-  tertiaryBackground: PALETTE.midGrey,
-  text: PALETTE.darkWhite,
-  pathColored: PALETTE.primary,
-  path: PALETTE.grey,
-  borders: PALETTE.white,
-  error: PALETTE.red,
+export const COLORS = {
+  purpleDark: "#2D033B",
+  purpleLight: "#810CA8",
+  background: ["#2D033B", "#810CA8"],
+  white: "#FFFFFF",
+  black: "#000000",
+  primary: "#FFD700",
+  lightGrey: "#666",
+  cyan: "#00F0FF",
+  green: "#3DFFA3",
+  pink: "#FF0099",
+  glass: "rgba(255, 255, 255, 0.08)",
+  glassBorder: "rgba(255, 255, 255, 0.05)",
+  purpleGlass: "rgba(255, 215, 0, 0.05)",
 };

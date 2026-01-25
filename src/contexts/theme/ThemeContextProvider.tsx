@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState } from "react";
 import { ImageSourcePropType } from "react-native";
-import { LIGHT_THEME } from "./colors";
+import { DARK_THEME } from "./colors";
 import { icons } from "./icons";
 import { Theme } from "./models/theme";
 
@@ -26,7 +26,7 @@ export const useTheme = (): ThemeProps => {
 export const ThemeContextProvider = ({
   children,
 }: ThemeContextProviderProps) => {
-  const [displayedTheme, setDisplayedTheme] = useState<Theme>(LIGHT_THEME);
+  const [displayedTheme, setDisplayedTheme] = useState<Theme>(DARK_THEME);
 
   const getIcon = (name: string | undefined): ImageSourcePropType => {
     let found = icons.find((icon) => icon.name === name);

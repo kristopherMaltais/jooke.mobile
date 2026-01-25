@@ -1,3 +1,14 @@
 {
-  "createGame": "Create a Game"
+  "welcome": {
+    "createGame": "Create a Game",
+    "join": "Join Party !"
+  },
+  "createGame": {
+    "startGame": "Start Game",
+    "unlockPremium": "Unlock this mode",
+    "partyPassBanner": {
+      "title": "Party Pass",
+      "message": "Unlock everything for $2.99"
+    }
+  }
 }
