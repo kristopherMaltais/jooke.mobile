@@ -1,15 +1,17 @@
-import React from "react";
+import React, { useTransition } from "react";
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { COLORS } from "../../../../contexts/theme/colors";
+import { useTranslation } from "react-i18next";
 
 type RoomCodeProps = {};
 
 export const RoomCode: React.FC<RoomCodeProps> = () => {
+  const { t } = useTranslation();
   const handleShowQR = () => {};
   return (
     <View style={styles.roomHeaderRow}>
       <View>
-        <Text style={styles.roomLabel}>CODE D'ACCÈS</Text>
+        <Text style={styles.roomLabel}>{t("gameSetup:lobby.pin")}</Text>
         <Text style={styles.roomCodeBig}>{123456}</Text>
       </View>
 

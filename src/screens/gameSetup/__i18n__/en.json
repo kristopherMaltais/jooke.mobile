@@ -8,7 +8,22 @@
     "unlockPremium": "Unlock this mode",
     "partyPassBanner": {
       "title": "Party Pass",
-      "message": "Unlock everything for {{price}}"
+      "message": "Unlock everything for {{price}}",
+      "time": "48h",
+      "active": "Pass active",
+      "enjoy": "Enjoy the party!",
+      "remainingTime": "Remaining"
+    },
+    "carouselHeader": {
+      "play": "Play",
+      "description": "Swipe to select"
     }
+  },
+  "lobby": {
+    "turns": "Turns",
+    "play": "PLAY",
+    "pin": "Game Code",
+    "pseudo": "PSEUDO",
+    "pseudoPlaceholder": "Your name..."
   }
 }

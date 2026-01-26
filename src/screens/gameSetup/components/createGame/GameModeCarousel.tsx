@@ -1,5 +1,5 @@
-import React, { act, useRef } from "react";
-import { Animated, FlatList, StyleSheet } from "react-native";
+import React, { useRef } from "react";
+import { Animated, FlatList } from "react-native";
 import { GameModeCard, SNAP_INTERVAL } from "./GameModeCard";
 
 type GameModeCarouselProps = {

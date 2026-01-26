@@ -7,7 +7,6 @@ import { ScreenLayout } from "../ScreenLayout";
 import { GameSetupStackParamList } from "../../navigation/GameSetupNavigation";
 import { GameModeCarousel } from "./components/createGame/GameModeCarousel";
 import { PartyPassBanner } from "./components/createGame/PartyPassBanner";
-import { ModalPremium } from "../../common/components/modals/PremiumModal";
 import { PrimaryButton } from "../../common/components/buttons/PrimaryButton";
 import { COLORS } from "../../contexts/theme/colors";
 import { usePremium } from "../../contexts/premium/PremiumContextProvider";
@@ -49,8 +48,7 @@ type CreateGameNavigationProp = NativeStackScreenProps<GameSetupStackParamList, 
 
 export const CreateGame: React.FC<CreateGameNavigationProp> = ({ navigation }) => {
   const [activeGameModeIndex, setActiveGameModeIndex] = useState<number>(0);
-  const [isPremiumModalVisible, setIsPremiumModalVisible] = useState<boolean>(false);
-  const { unlockPremium } = usePremium();
+  const { isPremiumUnlocked, setIsPremiumModalVisible } = usePremium();
   const { t } = useTranslation();
 
   useEffect(() => {
@@ -59,25 +57,12 @@ export const CreateGame: React.FC<CreateGameNavigationProp> = ({ navigation }) =
 
   const navigateToLobby = () => navigation.navigate("lobby");
 
-  const onButtonPress = () => {
-    if (GAME_MODES[activeGameModeIndex].isPremium) {
-      setIsPremiumModalVisible(true);
-    } else {
-      navigateToLobby();
-    }
-  };
-
-  const onPremiumModalConfirm = () => {
-    setIsPremiumModalVisible(false);
-    navigateToLobby();
-  };
-
   return (
     <ScreenLayout>
-      <PartyPassBanner onPress={() => setIsPremiumModalVisible((prev: boolean) => !prev)} />
+      <PartyPassBanner onPress={() => !isPremiumUnlocked && setIsPremiumModalVisible(true)} />
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>JOUER</Text>
-        <Text style={styles.headerSub}>Swipe pour choisir</Text>
+        <Text style={styles.headerTitle}>{t("gameSetup:createGame.carouselHeader.play")}</Text>
+        <Text style={styles.headerSub}>{t("gameSetup:createGame.carouselHeader.description")}</Text>
       </View>
       <View style={styles.carouselContainer}>
         <GameModeCarousel
@@ -88,16 +73,14 @@ export const CreateGame: React.FC<CreateGameNavigationProp> = ({ navigation }) =
       </View>
       <View style={styles.bottomSection}>
         <PrimaryButton
-          label={t(`gameSetup:createGame.${GAME_MODES[activeGameModeIndex].isPremium ? "unlockPremium" : "startGame"}`)}
-          onPress={onButtonPress}
+          label={t(
+            `gameSetup:createGame.${
+              GAME_MODES[activeGameModeIndex].isPremium && !isPremiumUnlocked ? "unlockPremium" : "startGame"
+            }`
+          )}
+          onPress={navigateToLobby}
         />
       </View>
-      <ModalPremium
-        onCancel={() => setIsPremiumModalVisible(false)}
-        onConfirm={unlockPremium}
-        isVisible={isPremiumModalVisible}
-        onRestore={() => {}}
-      />
     </ScreenLayout>
   );
 };
@@ -114,6 +97,8 @@ const styles = StyleSheet.create({
     color: COLORS.white,
     opacity: 0.5,
     fontWeight: "bold",
+    textTransform: "uppercase",
+    width: 50,
   },
   headerSub: { fontSize: 24, color: COLORS.white, fontWeight: "300" },
   carouselContainer: {

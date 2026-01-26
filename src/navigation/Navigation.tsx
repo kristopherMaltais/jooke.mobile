@@ -3,6 +3,7 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import React from "react";
 import { GameSetupNavigation } from "./GameSetupNavigation";
 import { GameNavigation } from "./GameNavigation";
+import { View } from "react-native";
 
 export type RootStackParamList = {
   gameSetup: undefined;

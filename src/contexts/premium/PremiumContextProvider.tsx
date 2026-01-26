@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
-import Purchases, { LOG_LEVEL, PurchasesOffering, CustomerInfo } from "react-native-purchases";
+import Purchases, { LOG_LEVEL, PurchasesOffering, CustomerInfo, PurchasesPackage } from "react-native-purchases";
 import { PremiumType } from "../../common/models/premiumType";
 
 interface PremiumProps {
@@ -11,6 +11,16 @@ interface PremiumProps {
   unlockPremium: (selectedPlan: PremiumType) => Promise<void>;
   restorePremium: () => Promise<void>;
   currentOffering: PurchasesOffering | null | undefined;
+  premiumState: PremiumState;
+  isPremiumModalVisible: boolean;
+  setIsPremiumModalVisible: (flag: boolean) => void;
+}
+
+export enum PremiumState {
+  PROCESSING = "processing",
+  SUCCESS = "success",
+  ERROR = "error",
+  PENDING = "pending",
 }
 
 interface PremiumProviderProps {
@@ -32,9 +42,10 @@ export const PremiumContextProvider = ({ children }: PremiumProviderProps) => {
   const [premiumType, setPremiumType] = useState<PremiumType | null>(null);
   const [purchaseDate, setPurchaseDate] = useState<Date | null>(null);
   const [currentOffering, setCurrentOffering] = useState<PurchasesOffering | null>();
-
+  const [premimumState, setPremiumState] = useState<PremiumState>(PremiumState.PENDING);
   const [priceLifetime, setPriceLifetime] = useState<string>();
   const [pricePartyPass, setPricePartyPass] = useState<string>();
+  const [isPremiumModalVisible, _setIsPremiumModalVisible] = useState<boolean>(false);
 
   const updateCustomerStatus = (customerInfo: CustomerInfo) => {
     const entitlement = customerInfo.entitlements.active["premium_access"];
@@ -86,15 +97,26 @@ export const PremiumContextProvider = ({ children }: PremiumProviderProps) => {
   const unlockPremium = async (premiumPlan: PremiumType) => {
     if (!currentOffering) return;
 
-    const packageFound =
+    setPremiumState(PremiumState.PROCESSING);
+
+    const packageFound: PurchasesPackage | undefined =
       premiumPlan === PremiumType.LIFETIME
         ? currentOffering.availablePackages.find((p) => p.packageType === "LIFETIME")
         : currentOffering.availablePackages.find((p) => p.identifier === "party_pass");
 
     if (packageFound) {
       try {
-        const { customerInfo } = await Purchases.purchasePackage(packageFound);
-        updateCustomerStatus(customerInfo);
+        Purchases.purchasePackage(packageFound)
+          .then(() => Purchases.getCustomerInfo())
+          .then((customerInfo: CustomerInfo) => {
+            setPremiumState(PremiumState.SUCCESS);
+            updateCustomerStatus(customerInfo);
+            setIsPremiumModalVisible(false);
+          })
+          .catch((e) => {
+            setPremiumState(PremiumState.ERROR);
+            console.log("Purchase failed or canceled", e);
+          });
       } catch (e: any) {
         if (!e.userCancelled) console.log(e);
       }
@@ -110,15 +132,26 @@ export const PremiumContextProvider = ({ children }: PremiumProviderProps) => {
     }
   };
 
+  const setIsPremiumModalVisible = (flag: boolean) => {
+    _setIsPremiumModalVisible(flag);
+
+    if (!flag) {
+      setPremiumState(PremiumState.PENDING);
+    }
+  };
+
   const contextValue: PremiumProps = {
-    isPremiumUnlocked,
-    premiumType,
-    purchaseDate,
-    priceLifetime,
-    pricePartyPass,
-    unlockPremium,
-    restorePremium,
-    currentOffering,
+    isPremiumUnlocked: isPremiumUnlocked,
+    premiumType: premiumType,
+    purchaseDate: purchaseDate,
+    priceLifetime: priceLifetime,
+    pricePartyPass: pricePartyPass,
+    unlockPremium: unlockPremium,
+    restorePremium: restorePremium,
+    currentOffering: currentOffering,
+    premiumState: premimumState,
+    isPremiumModalVisible: isPremiumModalVisible,
+    setIsPremiumModalVisible: setIsPremiumModalVisible,
   };
 
   return <PremiumContext.Provider value={contextValue}>{children}</PremiumContext.Provider>;

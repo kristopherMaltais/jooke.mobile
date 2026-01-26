@@ -8,7 +8,22 @@
     "unlockPremium": "Débloquer ce mode",
     "partyPassBanner": {
       "title": "Party Pass",
-      "message": "Tout Débloquer pour {{price}}"
+      "message": "Tout Débloquer pour {{price}}",
+      "time": "48h",
+      "active": "Pass active",
+      "enjoy": "Amuse-toi!",
+      "remainingTime": "Il reste"
+    },
+    "carouselHeader": {
+      "play": "Play",
+      "description": "Swipe to select"
     }
+  },
+  "lobby": {
+    "turns": "Tours",
+    "play": "JOUER",
+    "pin": "Numéro de la partie",
+    "pseudo": "PSEUDO",
+    "pseudoPlaceholder": "Ton nom..."
   }
 }

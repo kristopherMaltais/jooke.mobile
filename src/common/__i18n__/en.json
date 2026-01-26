@@ -1,0 +1,18 @@
+{
+  "premiumModal": {
+    "title": "Unlock Everything!",
+    "description": "Choose your access and start the party without limits.",
+    "partyPass": {
+      "title": "Party Pass",
+      "description": "Full access for 48h"
+    },
+    "lifeTime": {
+      "title": "Lifetime Access",
+      "description": "One-time payment"
+    },
+    "bestOffer": "BEST VALUE",
+    "buy": "Buy Now",
+    "restorePurchase": "Restore Purchases",
+    "error": "An error occurred, please try again."
+  }
+}

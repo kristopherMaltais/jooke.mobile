@@ -28,16 +28,19 @@ export const CreatePlayer: React.FC<CreatePlayerProps> = ({ handleCreatePlayer }
 
   return (
     <View style={[styles.playerCard, isReady && styles.playerCardReady]}>
-      {/* AVATAR */}
       <TouchableOpacity onPress={handleCamera} disabled={isReady} style={styles.cardAvatar}>
-        {hasPhoto ? <View style={styles.mockPhoto} /> : <Text style={{ fontSize: 22, opacity: 0.6 }}>📷</Text>}
+        {hasPhoto ? (
+          <View style={styles.mockPhoto} />
+        ) : (
+          <Text style={{ fontSize: 22, opacity: 0.6, color: COLORS.white }}>+</Text>
+        )}
       </TouchableOpacity>
 
       <View style={styles.cardInputContainer}>
-        <Text style={styles.inputLabel}>PSEUDO</Text>
+        <Text style={styles.inputLabel}>{t("gameSetup:lobby.pseudo")}</Text>
         <TextInput
           style={[styles.cardInput, isReady && { color: COLORS.primary }]}
-          placeholder="Ton nom..."
+          placeholder={t("gameSetup:lobby.pseudoPlaceholder")}
           placeholderTextColor="rgba(255,255,255,0.5)"
           value={myName}
           onChangeText={setMyName}

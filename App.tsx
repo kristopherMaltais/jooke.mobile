@@ -8,6 +8,7 @@ import i18n from "./src/localization/i18n";
 import { StatusBar } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { PremiumContextProvider } from "./src/contexts/premium/PremiumContextProvider";
+import { ModalPremium } from "./src/common/components/modals/PremiumModal";
 
 export default function App() {
   i18n.init;
@@ -21,6 +22,7 @@ export default function App() {
             <LocalizationContextProvider>
               <ThemeContextProvider>
                 <Navigation />
+                <ModalPremium />
               </ThemeContextProvider>
             </LocalizationContextProvider>
           </ServicesContextProvider>

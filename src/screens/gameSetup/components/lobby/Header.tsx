@@ -34,12 +34,12 @@ export const Header: React.FC<HeaderProps> = ({ handleStartGame }) => {
                 </Text>
               </TouchableOpacity>
             ))}
-            <Text style={styles.toursLabel}>TOURS</Text>
+            <Text style={styles.toursLabel}>{t("gameSetup:lobby:turns")}</Text>
           </View>
         </View>
 
         <TouchableOpacity style={styles.playButton} onPress={handleStartGame}>
-          <Text style={styles.playButtonText}>PLAY</Text>
+          <Text style={styles.playButtonText}>{t("gameSetup:lobby:play")}</Text>
         </TouchableOpacity>
       </View>
     </View>

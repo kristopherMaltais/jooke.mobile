@@ -1,0 +1,18 @@
+{
+  "premiumModal": {
+    "title": "Débloque tout!",
+    "description": "Choisis ton accès et lance le party sans limites.",
+    "partyPass": {
+      "title": "Party Pass",
+      "description": "Accès complet pour 48h"
+    },
+    "lifeTime": {
+      "title": "Accès à vie",
+      "description": "Paiement unique"
+    },
+    "bestOffer": "MEILLEURE OFFRE",
+    "buy": "Acheter",
+    "restorePurchase": "Restaurer les achats",
+    "error": "Une erreur s'est produite, veuillez réessayer."
+  }
+}

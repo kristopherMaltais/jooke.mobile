@@ -15,10 +15,6 @@ export const PartyPassBanner: React.FC<PartPassBannerProps> = ({ onPress }) => {
   const [timeLeft, setTimeLeft] = useState<string>("");
 
   useEffect(() => {
-    console.log(isPremiumUnlocked);
-    console.log(premiumType);
-    console.log(purchaseDate);
-
     if (!isPremiumUnlocked || premiumType !== PremiumType.PARTY_PASS_48 || !purchaseDate) {
       return;
     }
@@ -37,7 +33,6 @@ export const PartyPassBanner: React.FC<PartPassBannerProps> = ({ onPress }) => {
       const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
       const seconds = Math.floor((diff % (1000 * 60)) / 1000);
 
-      // Formatage 00:00:00
       const hDisplay = hours < 10 ? `0${hours}` : hours;
       const mDisplay = minutes < 10 ? `0${minutes}` : minutes;
       const sDisplay = seconds < 10 ? `0${seconds}` : seconds;
@@ -56,24 +51,24 @@ export const PartyPassBanner: React.FC<PartPassBannerProps> = ({ onPress }) => {
   return (
     <TouchableOpacity style={styles.partyPassContainer} activeOpacity={0.8} onPress={onPress}>
       <View style={styles.passBadge}>
-        <Text style={styles.passTime}>48h</Text>
+        <Text style={styles.passTime}>{t("gameSetup:createGame.partyPassBanner.time")}</Text>
       </View>
       <View style={styles.passContent}>
         <Text style={styles.passTitle}>
           {isActive
-            ? t("gameSetup:createGame.partyPassBanner.active", "Pass Actif")
+            ? t("gameSetup:createGame.partyPassBanner.active")
             : t("gameSetup:createGame.partyPassBanner.title")}
         </Text>
         <Text style={styles.passSub}>
           {isActive
-            ? t("gameSetup:createGame.partyPassBanner.enjoy", "Profite du party !")
+            ? t("gameSetup:createGame.partyPassBanner.enjoy")
             : t("gameSetup:createGame.partyPassBanner.message", { price: pricePartyPass })}
         </Text>
       </View>
 
       {isActive && (
         <View style={styles.timerContainer}>
-          <Text style={styles.timerLabel}>{t("common:remaining", "Reste")}</Text>
+          <Text style={styles.timerLabel}>{t("gameSetup:createGame.partyPassBanner.remainingTime")}</Text>
           <Text style={styles.timerValue}>{timeLeft}</Text>
         </View>
       )}
@@ -103,6 +98,7 @@ const styles = StyleSheet.create({
     color: COLORS.purpleDark,
     fontWeight: "900",
     fontSize: 12,
+    textTransform: "uppercase",
   },
   passContent: {
     flex: 1,
@@ -131,7 +127,7 @@ const styles = StyleSheet.create({
   },
   timerValue: {
     color: COLORS.white,
-    fontFamily: "monospace", // Pour éviter que le texte bouge à chaque seconde
+    fontFamily: "monospace",
     fontWeight: "bold",
     fontSize: 14,
   },

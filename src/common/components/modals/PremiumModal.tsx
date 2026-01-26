@@ -2,93 +2,93 @@ import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Modal, Pressable, StyleSheet, Text, View, TouchableOpacity, ActivityIndicator } from "react-native";
 import { COLORS } from "../../../contexts/theme/colors";
-import { usePremium } from "../../../contexts/premium/PremiumContextProvider";
+import { PremiumState, usePremium } from "../../../contexts/premium/PremiumContextProvider";
 import { PremiumType } from "../../models/premiumType";
 
-type ModalPremiumProps = {
-  isVisible: boolean;
-  onCancel: () => void;
-  onConfirm: (selectedPlan: PremiumType) => void;
-  onRestore: () => void;
-};
+type ModalPremiumProps = {};
 
-export const ModalPremium: React.FC<ModalPremiumProps> = ({ isVisible, onCancel, onConfirm, onRestore }) => {
-  const { t } = useTranslation();
-  const { priceLifetime, pricePartyPass, currentOffering } = usePremium();
+export const ModalPremium: React.FC<ModalPremiumProps> = () => {
+  // Utilisation du namespace "common"
+  const { t } = useTranslation("common");
+  const {
+    priceLifetime,
+    pricePartyPass,
+    currentOffering,
+    premiumState,
+    unlockPremium,
+    setIsPremiumModalVisible,
+    isPremiumModalVisible,
+  } = usePremium();
+
   const [selectedPlan, setSelectedPlan] = useState<PremiumType>(PremiumType.PARTY_PASS_48);
 
   const isLoading = !currentOffering;
 
   return (
-    <Modal animationType="fade" transparent={true} visible={isVisible}>
+    <Modal animationType="fade" transparent={true} visible={isPremiumModalVisible}>
       <View style={styles.overlay}>
         <View style={styles.modalView}>
           <View style={styles.header}>
-            <Text style={styles.title}>{t("premium.title", "Débloque Tout !")}</Text>
-            <TouchableOpacity onPress={onCancel} hitSlop={10}>
+            <Text style={styles.title}>{t("premiumModal.title")}</Text>
+            <TouchableOpacity onPress={() => setIsPremiumModalVisible(false)} hitSlop={10}>
               <Text style={styles.closeButton}>✕</Text>
             </TouchableOpacity>
           </View>
 
-          <Text style={styles.subtitle}>
-            {t("premium.subtitle", "Choisis ton accès et lance le party sans limites.")}
-          </Text>
+          <Text style={styles.subtitle}>{t("premiumModal.description")}</Text>
 
           <View style={styles.plansContainer}>
+            {/* PARTY PASS */}
             <Pressable
               style={[styles.planCard, selectedPlan === PremiumType.PARTY_PASS_48 && styles.planCardSelected]}
               onPress={() => setSelectedPlan(PremiumType.PARTY_PASS_48)}
             >
               <View>
-                <Text style={styles.planTitle}>Party Pass</Text>
-                <Text style={styles.planDesc}>{t("premium.pass_desc", "Accès complet pour 48h")}</Text>
+                <Text style={styles.planTitle}>{t("premiumModal.partyPass.title")}</Text>
+                <Text style={styles.planDesc}>{t("premiumModal.partyPass.description")}</Text>
               </View>
-              {isLoading ? (
-                <ActivityIndicator size="small" color={COLORS.purpleLight} />
-              ) : (
-                <Text style={styles.planPrice}>{pricePartyPass || "-- $"}</Text>
-              )}
+              <Text style={styles.planPrice}>{pricePartyPass || "-- $"}</Text>
             </Pressable>
 
+            {/* LIFETIME */}
             <Pressable
-              style={[styles.planCard, selectedPlan === "lifetime" && styles.planCardSelected]}
+              style={[styles.planCard, selectedPlan === PremiumType.LIFETIME && styles.planCardSelected]}
               onPress={() => setSelectedPlan(PremiumType.LIFETIME)}
             >
               <View style={styles.badgeContainer}>
-                <Text style={styles.badgeText}>{t("premium.best_value", "MEILLEURE OFFRE")}</Text>
+                <Text style={styles.badgeText}>{t("premiumModal.bestOffer")}</Text>
               </View>
               <View>
-                <Text style={styles.planTitle}>{t("premium.lifetime", "Accès à Vie")}</Text>
-                <Text style={styles.planDesc}>{t("premium.lifetime_desc", "Paiement unique")}</Text>
+                <Text style={styles.planTitle}>{t("premiumModal.lifeTime.title")}</Text>
+                <Text style={styles.planDesc}>{t("premiumModal.lifeTime.description")}</Text>
               </View>
-              {isLoading ? (
-                <ActivityIndicator size="small" color={COLORS.purpleLight} />
-              ) : (
-                <Text style={styles.planPrice}>{priceLifetime || "-- $"}</Text>
-              )}
+              <Text style={styles.planPrice}>{priceLifetime || "-- $"}</Text>
             </Pressable>
           </View>
 
           <TouchableOpacity
             style={[styles.confirmButton, isLoading && { opacity: 0.7 }]}
-            onPress={() => onConfirm(selectedPlan)}
+            onPress={() => unlockPremium(selectedPlan)}
             disabled={isLoading}
           >
-            <Text style={styles.confirmButtonText}>
-              {isLoading ? t("premium.loading", "Chargement...") : t("premium.cta", "Continuer")}
-            </Text>
+            {premiumState !== PremiumState.PROCESSING && (
+              <Text style={styles.confirmButtonText}>{t("premiumModal.buy")}</Text>
+            )}
+            {premiumState === PremiumState.PROCESSING && <ActivityIndicator color={COLORS.white} />}
           </TouchableOpacity>
 
-          <TouchableOpacity onPress={onRestore} style={styles.restoreContainer} disabled={isLoading}>
-            <Text style={styles.restoreText}>{t("premium.restore", "Restaurer les achats")}</Text>
+          <View style={styles.errorContainer}>
+            {premiumState === PremiumState.ERROR && <Text style={styles.error}>{t("premiumModal.error")}</Text>}
+          </View>
+
+          <TouchableOpacity onPress={() => {}} style={styles.restoreContainer} disabled={isLoading}>
+            <Text style={styles.restoreText}>{t("premiumModal.restorePurchase")}</Text>
           </TouchableOpacity>
         </View>
       </View>
     </Modal>
   );
 };
-
-// ... Garde tes styles identiques, ils sont corrects.
 
 const styles = StyleSheet.create({
   overlay: {
@@ -169,8 +169,10 @@ const styles = StyleSheet.create({
   badgeText: {
     fontSize: 10,
     fontWeight: "bold",
+    color: COLORS.white, // Assure-toi que le texte du badge est lisible
   },
   confirmButton: {
+    minHeight: 55,
     backgroundColor: COLORS.purpleLight,
     paddingVertical: 16,
     borderRadius: 50,
@@ -194,5 +196,14 @@ const styles = StyleSheet.create({
     color: COLORS.lightGrey,
     fontSize: 12,
     textDecorationLine: "underline",
+  },
+  error: {
+    color: "red",
+    fontSize: 14,
+    textAlign: "center",
+  },
+  errorContainer: {
+    minHeight: 30,
+    marginTop: 8,
   },
 });
